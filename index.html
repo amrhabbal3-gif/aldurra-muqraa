@@ -3,99 +3,89 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>مقرأة الدُّرَّة المُضيّة</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap');
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: 'Tajawal', sans-serif;
-      background: #f5f7f3;
-      color: #23392f;
+      padding: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 22px;
-    }
-
-    .page {
-      width: 100%;
-      max-width: 440px;
-      text-align: center;
+      background: #f5f7f3;
+      color: #23392f;
+      font-family: 'Tajawal', sans-serif;
     }
 
     .card {
-      background: #fff;
-      border-radius: 25px;
-      padding: 38px 28px;
-      box-shadow: 0 12px 45px rgba(32, 63, 48, 0.09);
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 26px;
+      background: white;
       border: 1px solid #e8eee7;
+      border-radius: 24px;
+      box-shadow: 0 12px 45px #203f3015;
+      text-align: center;
     }
 
     .logo {
-      width: 82px;
-      height: 82px;
+      width: 78px;
+      height: 78px;
       margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
       border-radius: 50%;
       background: #214b3a;
       color: #d8bd79;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Amiri', serif;
-      font-size: 39px;
       border: 3px solid #d8bd79;
-      outline: 5px solid #f4f0e3;
+      font: 40px 'Amiri', serif;
     }
 
     h1 {
-      font-family: 'Amiri', serif;
-      font-size: 30px;
+      margin: 8px 0;
       color: #214b3a;
-      margin: 10px 0 5px;
+      font: 30px 'Amiri', serif;
     }
 
     .subtitle {
       color: #9b8754;
       font-size: 14px;
-      margin-bottom: 30px;
     }
 
     .divider {
       width: 65px;
       height: 2px;
+      margin: 25px auto;
       background: #c5a45e;
-      margin: 0 auto 28px;
     }
 
     .welcome {
       font-size: 19px;
-      font-weight: 700;
-      margin-bottom: 8px;
+      font-weight: 800;
     }
 
     .description {
+      margin: 9px 0 25px;
       color: #849087;
       font-size: 13px;
-      margin-bottom: 25px;
     }
 
     .field {
-      text-align: right;
       margin-bottom: 17px;
+      text-align: right;
     }
 
     label {
       display: block;
+      margin-bottom: 8px;
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 8px;
     }
 
     input {
@@ -104,76 +94,69 @@
       border: 1px solid #dce5dc;
       border-radius: 12px;
       background: #fbfcfa;
-      font-family: inherit;
-      font-size: 14px;
+      font: 14px 'Tajawal', sans-serif;
       outline: none;
-      transition: 0.2s;
     }
 
     input:focus {
       border-color: #63866d;
-      box-shadow: 0 0 0 3px rgba(99, 134, 109, 0.12);
     }
 
     button {
       width: 100%;
+      padding: 15px;
+      margin-top: 8px;
       border: 0;
       border-radius: 12px;
       background: #214b3a;
       color: white;
-      padding: 15px;
-      margin-top: 8px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
+      font: 700 16px 'Tajawal', sans-serif;
       cursor: pointer;
     }
 
-    button:hover {
-      background: #183c2e;
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
     }
 
     #message {
+      min-height: 22px;
+      margin-top: 15px;
       color: #a34a3d;
       font-size: 13px;
-      margin-top: 15px;
-      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
     }
 
     footer {
+      margin-top: 22px;
       color: #9aa49a;
       font-size: 12px;
-      margin-top: 22px;
-    }
-
-    @media (max-width: 400px) {
-      .card {
-        padding: 30px 20px;
-      }
-      h1 {
-        font-size: 26px;
-      }
+      line-height: 1.8;
     }
   </style>
 </head>
+
 <body>
+  <main class="card">
 
-  <main class="page">
-    <section class="card">
+    <div class="logo">د</div>
 
-      <div class="logo">د</div>
+    <h1>مقرأة الدُّرَّة المُضيّة</h1>
+    <div class="subtitle">لتعليم القرآن الكريم وإتقانه</div>
 
-      <h1>مقرأة الدُّرَّة المُضيّة</h1>
-      <div class="subtitle">لتعليم القرآن الكريم وإتقانه</div>
+    <div class="divider"></div>
 
-      <div class="divider"></div>
-
+    <section id="loginSection">
       <div class="welcome">مرحباً بكم</div>
-      <div class="description">
-        سجّل الدخول للمتابعة إلى لوحة إدارة المقرأة
-      </div>
+      <p class="description">
+        سجّل الدخول للمتابعة إلى لوحة المقرأة
+      </p>
 
       <form id="loginForm">
+
         <div class="field">
           <label for="email">البريد الإلكتروني</label>
           <input
@@ -194,10 +177,27 @@
           >
         </div>
 
-        <button type="submit">تسجيل الدخول</button>
-        <div id="message"></div>
+        <button id="loginButton" type="submit">
+          تسجيل الدخول
+        </button>
+
       </form>
 
+      <div id="message" role="status"></div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="welcome">أهلاً بك في المقرأة</div>
+      <p id="userName"></p>
+      <p id="userRole"></p>
+
+      <div id="dashboardMessage" class="description">
+        تم تسجيل الدخول بنجاح.
+      </div>
+
+      <button id="logoutButton" type="button">
+        تسجيل الخروج
+      </button>
     </section>
 
     <footer>
@@ -205,15 +205,117 @@
       <br>
       نسأل الله القبول والإخلاص
     </footer>
+
   </main>
 
   <script>
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      document.getElementById('message').textContent =
-        'سيتم تفعيل تسجيل الدخول بعد ربط الموقع بقاعدة البيانات.';
-    });
-  </script>
+    const SUPABASE_URL =
+      'https://qvsawsinqbekcukwzhgl.supabase.co';
 
+    const SUPABASE_KEY =
+      'sb_publishable_P15eWbVDdbp2kudVPeqQEg_8b4JORhq';
+
+    const supabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const loginSection =
+      document.getElementById('loginSection');
+
+    const dashboard =
+      document.getElementById('dashboard');
+
+    const message =
+      document.getElementById('message');
+
+    const loginButton =
+      document.getElementById('loginButton');
+
+    function showLogin(text = '') {
+      loginSection.classList.remove('hidden');
+      dashboard.classList.add('hidden');
+      message.textContent = text;
+    }
+
+    async function showDashboard(user) {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (error || !profile) {
+        await supabase.auth.signOut();
+        showLogin(
+          'لم يتم العثور على ملف مستخدم صالح. راجع المدير.'
+        );
+        return;
+      }
+
+      loginSection.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+
+      document.getElementById('userName').textContent =
+        profile.full_name;
+
+      document.getElementById('userRole').textContent =
+        profile.role === 'admin'
+          ? 'مدير المقرأة'
+          : 'معلم';
+
+      document.getElementById('dashboardMessage').textContent =
+        'تم تسجيل الدخول بنجاح.';
+    }
+
+    document.getElementById('loginForm')
+      .addEventListener('submit', async (event) => {
+
+        event.preventDefault();
+
+        message.textContent = '';
+        loginButton.disabled = true;
+        loginButton.textContent = 'جارٍ التحقق...';
+
+        const email =
+          document.getElementById('email').value.trim();
+
+        const password =
+          document.getElementById('password').value;
+
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) {
+          message.textContent =
+            'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.';
+        } else {
+          await showDashboard(data.user);
+        }
+
+        loginButton.disabled = false;
+        loginButton.textContent = 'تسجيل الدخول';
+      });
+
+    document.getElementById('logoutButton')
+      .addEventListener('click', async () => {
+
+        await supabase.auth.signOut();
+        showLogin('تم تسجيل الخروج.');
+      });
+
+    async function checkSession() {
+      const { data } = await supabase.auth.getSession();
+
+      if (data.session) {
+        await showDashboard(data.session.user);
+      }
+    }
+
+    checkSession();
+  </script>
 </body>
 </html>
