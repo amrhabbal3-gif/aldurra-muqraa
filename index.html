@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>مقرأة الدُّرَّة المُضيّة</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap');
 
@@ -151,6 +153,7 @@
 
     <section id="loginSection">
       <div class="welcome">مرحباً بكم</div>
+
       <p class="description">
         سجّل الدخول للمتابعة إلى لوحة المقرأة
       </p>
@@ -188,6 +191,7 @@
 
     <section id="dashboard" class="hidden">
       <div class="welcome">أهلاً بك في المقرأة</div>
+
       <p id="userName"></p>
       <p id="userRole"></p>
 
@@ -238,17 +242,25 @@
       message.textContent = text;
     }
 
+    // تعديل مهم: إظهار الخطأ الحقيقي بدلاً من تسجيل الخروج تلقائياً
     async function showDashboard(user) {
+
       const { data: profile, error } = await supabase
         .from('profiles')
         .select('full_name, role')
         .eq('id', user.id)
         .maybeSingle();
 
-      if (error || !profile) {
-        await supabase.auth.signOut();
+      if (error) {
         showLogin(
-          'لم يتم العثور على ملف مستخدم صالح. راجع المدير.'
+          'خطأ قراءة بيانات المدير: ' + error.message
+        );
+        return;
+      }
+
+      if (!profile) {
+        showLogin(
+          'لم يتم العثور على ملف المدير في profiles.'
         );
         return;
       }
@@ -283,21 +295,28 @@
         const password =
           document.getElementById('password').value;
 
-        const { data, error } =
-          await supabase.auth.signInWithPassword({
-            email,
-            password
-          });
+        try {
+          const { data, error } =
+            await supabase.auth.signInWithPassword({
+              email,
+              password
+            });
 
-        if (error) {
+          if (error) {
+            message.textContent =
+              'خطأ تسجيل الدخول: ' + error.message;
+          } else {
+            await showDashboard(data.user);
+          }
+
+        } catch (error) {
           message.textContent =
-            'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.';
-        } else {
-          await showDashboard(data.user);
-        }
+            'حدث خطأ في الاتصال: ' + error.message;
 
-        loginButton.disabled = false;
-        loginButton.textContent = 'تسجيل الدخول';
+        } finally {
+          loginButton.disabled = false;
+          loginButton.textContent = 'تسجيل الدخول';
+        }
       });
 
     document.getElementById('logoutButton')
@@ -308,7 +327,13 @@
       });
 
     async function checkSession() {
-      const { data } = await supabase.auth.getSession();
+      const { data, error } =
+        await supabase.auth.getSession();
+
+      if (error) {
+        showLogin('خطأ في الجلسة: ' + error.message);
+        return;
+      }
 
       if (data.session) {
         await showDashboard(data.session.user);
