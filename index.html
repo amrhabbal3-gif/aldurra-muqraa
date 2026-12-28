@@ -1,403 +1,421 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مقرأة الدُّرَّة المُضيّة</title>
-
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap');
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f5f7f3;
-      color: #23392f;
-      font-family: 'Tajawal', sans-serif;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 440px;
-      padding: 32px 25px;
-      background: white;
-      border: 1px solid #e8eee7;
-      border-radius: 24px;
-      box-shadow: 0 12px 45px #203f3015;
-      text-align: center;
-    }
-
-    .logo {
-      width: 78px;
-      height: 78px;
-      margin: 0 auto 18px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: #214b3a;
-      color: #d8bd79;
-      border: 3px solid #d8bd79;
-      font: 40px 'Amiri', serif;
-    }
-
-    h1 {
-      margin: 8px 0;
-      color: #214b3a;
-      font: 30px 'Amiri', serif;
-    }
-
-    .subtitle {
-      color: #9b8754;
-      font-size: 14px;
-    }
-
-    .divider {
-      width: 65px;
-      height: 2px;
-      margin: 25px auto;
-      background: #c5a45e;
-    }
-
-    .welcome {
-      font-size: 19px;
-      font-weight: 800;
-    }
-
-    .description {
-      margin: 9px 0 25px;
-      color: #849087;
-      font-size: 13px;
-    }
-
-    .field {
-      margin-bottom: 17px;
-      text-align: right;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    input {
-      width: 100%;
-      padding: 15px;
-      border: 1px solid #dce5dc;
-      border-radius: 12px;
-      background: #fbfcfa;
-      font: 14px 'Tajawal', sans-serif;
-      outline: none;
-    }
-
-    input:focus { border-color: #63866d; }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 8px;
-      border: 0;
-      border-radius: 12px;
-      background: #214b3a;
-      color: white;
-      font: 700 16px 'Tajawal', sans-serif;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-
-    #message {
-      min-height: 24px;
-      margin-top: 15px;
-      color: #a34a3d;
-      font-size: 13px;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-    }
-
-    .success { color: #24734b !important; }
-
-    .hidden { display: none; }
-
-    footer {
-      margin-top: 22px;
-      color: #9aa49a;
-      font-size: 12px;
-      line-height: 1.8;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقرأة الدرة المضيئة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#214b3a;--green2:#315e49;--gold:#c5a45e;--bg:#f4f6f1;--text:#26382e;--muted:#7c897f;--white:#fff;--red:#a94442}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tajawal,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:700}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce4da;border-radius:9px;background:#fff;margin:5px 0 12px;color:var(--text)}
+textarea{min-height:75px}
+label{font-weight:700;font-size:13px}
+.hidden{display:none!important}
+#loginPage{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:100%;max-width:430px;background:white;border-radius:24px;padding:30px;text-align:center;box-shadow:0 10px 35px #203f3012}
+.logo{margin:auto auto 15px;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:var(--green);border:3px solid var(--gold);color:var(--gold);font:40px Amiri}
+h1{font:30px Amiri;color:var(--green);margin:8px}
+.subtitle{color:#9b8754}
+#loginMessage,.message{font-size:13px;margin:12px 0;min-height:20px;color:var(--red)}
+#app{min-height:100vh}
+header{background:var(--green);color:white;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h2{margin:0;font:25px Amiri}
+header small{color:#e4d7b4}
+.header-actions{display:flex;gap:8px}
+.header-actions button{background:#ffffff20;border:1px solid #ffffff45}
+.layout{display:flex;max-width:1400px;margin:auto;min-height:calc(100vh - 75px)}
+nav{width:225px;background:white;padding:15px;flex-shrink:0;border-left:1px solid #e6ebe3}
+nav button{display:block;width:100%;text-align:right;background:transparent;color:var(--text);margin:4px 0;font-weight:500}
+nav button.active,nav button:hover{background:#eaf1e9;color:var(--green);font-weight:800}
+main{padding:22px;width:100%;min-width:0}
+.page-title{font-size:23px;font-weight:800;margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-bottom:20px}
+.stat,.panel{background:white;border:1px solid #e8ede6;border-radius:15px;padding:17px;box-shadow:0 4px 15px #203f3008}
+.stat strong{display:block;font-size:27px;color:var(--green);margin-top:8px}
+.stat span{color:var(--muted);font-size:13px}
+.panel{margin-bottom:17px}
+.panel h3{margin:0 0 15px;color:var(--green)}
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.secondary{background:#e9efe8;color:var(--green)}
+.danger{background:#a94442}
+table{width:100%;border-collapse:collapse;min-width:620px}
+.table-wrap{overflow:auto}
+th,td{padding:11px 9px;border-bottom:1px solid #edf0eb;text-align:right;font-size:13px}
+th{background:#f2f5ef;color:var(--green)}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+.badge{padding:4px 8px;border-radius:20px;background:#e8f1e8;color:var(--green)}
+#appMessage{padding:10px;border-radius:9px;margin-bottom:12px;display:none}
+#appMessage.ok{display:block;background:#e6f4e9;color:#24633b}
+#appMessage.err{display:block;background:#fbe9e7;color:#9e3732}
+footer{text-align:center;color:#9aa49a;padding:20px;font-size:12px}
+@media(max-width:720px){
+ .layout{display:block}
+ nav{width:100%;display:flex;overflow:auto;padding:8px;border-left:0;border-bottom:1px solid #e6ebe3;gap:5px}
+ nav button{white-space:nowrap;width:auto;margin:0;padding:10px}
+ main{padding:13px}
+ header{padding:14px}
+ header h2{font-size:21px}
+}
+@media print{
+ header,nav,.no-print,footer{display:none!important}
+ .layout{display:block}
+ main{padding:0}
+ body{background:white}
+ .panel,.stat{box-shadow:none}
+}
+</style>
 </head>
-
 <body>
-  <main class="card">
 
-    <div class="logo">د</div>
+<section id="loginPage">
+ <div class="login-card">
+  <div class="logo">د</div>
+  <h1>مقرأة الدُّرَّة المُضيّة</h1>
+  <div class="subtitle">لتعليم القرآن الكريم وإتقانه</div>
+  <hr style="width:65px;border:1px solid #c5a45e;margin:25px auto">
+  <h3>مرحباً بكم</h3>
+  <form id="loginForm">
+   <label>البريد الإلكتروني</label>
+   <input id="email" type="email" required placeholder="البريد الإلكتروني">
+   <label>كلمة المرور</label>
+   <input id="password" type="password" required placeholder="كلمة المرور">
+   <button id="loginButton" style="width:100%">تسجيل الدخول</button>
+  </form>
+  <div id="loginMessage"></div>
+ </div>
+</section>
 
-    <h1>مقرأة الدُّرَّة المُضيّة</h1>
-    <div class="subtitle">لتعليم القرآن الكريم وإتقانه</div>
+<section id="app" class="hidden">
+ <header>
+  <div>
+   <h2>مقرأة الدُّرَّة المُضيّة</h2>
+   <small id="welcomeName">لوحة إدارة المقرأة</small>
+  </div>
+  <div class="header-actions">
+   <button onclick="loadAll()">تحديث</button>
+   <button onclick="logout()">خروج</button>
+  </div>
+ </header>
 
-    <div class="divider"></div>
+ <div class="layout">
+  <nav id="menu">
+   <button class="active" data-page="home">⌂ الرئيسية</button>
+   <button data-page="circles">◉ الحلقات</button>
+   <button data-page="teachers">♙ المعلمون</button>
+   <button data-page="students">♧ الطلاب</button>
+   <button data-page="attendance">✓ الدوام والغياب</button>
+   <button data-page="progress">📖 الحفظ والمراجعة</button>
+   <button data-page="reports">▤ التقارير والإحصائيات</button>
+  </nav>
 
-    <section id="loginSection">
-      <div class="welcome">مرحباً بكم</div>
+  <main>
+   <div id="appMessage"></div>
 
-      <p class="description">
-        سجّل الدخول للمتابعة إلى لوحة المقرأة
-      </p>
+   <section id="page-home" class="page">
+    <h2 class="page-title">لوحة التحكم الرئيسية</h2>
+    <div class="cards">
+     <div class="stat"><span>إجمالي الطلاب</span><strong id="statStudents">0</strong></div>
+     <div class="stat"><span>الحلقات النشطة</span><strong id="statCircles">0</strong></div>
+     <div class="stat"><span>المعلمون</span><strong id="statTeachers">0</strong></div>
+     <div class="stat"><span>سجلات الحضور اليوم</span><strong id="statAttendance">0</strong></div>
+    </div>
+    <div class="panel">
+     <h3>مرحباً بك في إدارة المقرأة</h3>
+     <p>من هنا تستطيع إدارة الحلقات والطلاب والمعلمين ومتابعة الدوام والإنجاز القرآني.</p>
+     <p>اختر القسم المطلوب من القائمة.</p>
+    </div>
+   </section>
 
-      <form id="loginForm">
-
-        <div class="field">
-          <label for="email">البريد الإلكتروني</label>
-          <input id="email" type="email"
-            placeholder="أدخل بريدك الإلكتروني" required>
-        </div>
-
-        <div class="field">
-          <label for="password">كلمة المرور</label>
-          <input id="password" type="password"
-            placeholder="أدخل كلمة المرور" required>
-        </div>
-
-        <button id="loginButton" type="submit" disabled>
-          جارٍ تجهيز النظام...
-        </button>
-
-      </form>
-
-      <div id="message" role="status">
-        جارٍ الاتصال بخدمات المقرأة...
+   <section id="page-circles" class="page hidden">
+    <h2 class="page-title">إدارة الحلقات</h2>
+    <div class="panel">
+     <h3>إضافة حلقة جديدة</h3>
+     <form id="circleForm">
+      <div class="grid-form">
+       <div><label>اسم الحلقة</label><input id="circleName" required></div>
+       <div><label>المعلم المسؤول</label><select id="circleTeacher"><option value="">دون تعيين</option></select></div>
       </div>
-    </section>
+      <label>وصف الحلقة</label><textarea id="circleDescription"></textarea>
+      <button>إضافة الحلقة</button>
+     </form>
+    </div>
+    <div class="panel"><h3>الحلقات المسجلة</h3><div class="table-wrap" id="circlesTable"></div></div>
+   </section>
 
-    <section id="dashboard" class="hidden">
-      <div class="welcome">أهلاً بك في المقرأة</div>
-      <p id="userName"></p>
-      <p id="userRole"></p>
+   <section id="page-teachers" class="page hidden">
+    <h2 class="page-title">إدارة المعلمين</h2>
+    <div class="panel">
+     <h3>المعلمون المسجلون</h3>
+     <p>تظهر هنا حسابات المعلمين الموجودة في النظام. يمكن تعيين المعلم لحلقة من قسم إدارة الحلقات.</p>
+     <div class="table-wrap" id="teachersTable"></div>
+    </div>
+    <div class="panel">
+     <strong>إضافة حساب معلم جديد</strong>
+     <p>إنشاء حساب الدخول يتم من لوحة المصادقة في Supabase، ثم يُضاف ملف المعلم إلى جدول profiles. سنجهّز هذه الخطوة الآمنة بعد اختبار بقية اللوحة.</p>
+    </div>
+   </section>
 
-      <div id="dashboardMessage" class="description">
-        تم تسجيل الدخول بنجاح.
+   <section id="page-students" class="page hidden">
+    <h2 class="page-title">إدارة الطلاب وملفاتهم</h2>
+    <div class="panel">
+     <h3>إضافة طالب</h3>
+     <form id="studentForm">
+      <div class="grid-form">
+       <div><label>اسم الطالب</label><input id="studentName" required></div>
+       <div><label>تاريخ الميلاد</label><input id="birthDate" type="date"></div>
+       <div><label>رقم الهاتف</label><input id="studentPhone"></div>
+       <div><label>اسم ولي الأمر</label><input id="guardianName"></div>
+       <div><label>هاتف ولي الأمر</label><input id="guardianPhone"></div>
+       <div><label>الحلقة</label><select id="studentCircle"></select></div>
       </div>
+      <label>ملاحظات</label><textarea id="studentNotes"></textarea>
+      <button>حفظ الطالب</button>
+     </form>
+    </div>
+    <div class="panel">
+     <h3>قائمة الطلاب</h3>
+     <input id="studentSearch" placeholder="ابحث باسم الطالب..." oninput="renderStudents()">
+     <div class="table-wrap" id="studentsTable"></div>
+    </div>
+   </section>
 
-      <button id="logoutButton" type="button">
-        تسجيل الخروج
-      </button>
-    </section>
+   <section id="page-attendance" class="page hidden">
+    <h2 class="page-title">تسجيل الدوام والغياب</h2>
+    <div class="panel">
+     <h3>تسجيل دوام طالب</h3>
+     <form id="attendanceForm">
+      <div class="grid-form">
+       <div><label>الطالب</label><select id="attendanceStudent" required></select></div>
+       <div><label>التاريخ</label><input id="attendanceDate" type="date" required></div>
+       <div><label>الحالة</label>
+        <select id="attendanceStatus">
+         <option value="present">حضور</option>
+         <option value="absent">غياب</option>
+         <option value="excused">إذن</option>
+        </select>
+       </div>
+      </div>
+      <label>ملاحظات</label><textarea id="attendanceNotes"></textarea>
+      <button>حفظ الدوام</button>
+     </form>
+    </div>
+    <div class="panel"><h3>سجلات الدوام</h3><div class="table-wrap" id="attendanceTable"></div></div>
+   </section>
 
-    <footer>
-      مقرأة الدُّرَّة المُضيّة © 2026
-      <br>
-      نسأل الله القبول والإخلاص
-    </footer>
+   <section id="page-progress" class="page hidden">
+    <h2 class="page-title">الحفظ والمراجعة اليومية</h2>
+    <div class="panel">
+     <h3>تسجيل إنجاز الطالب</h3>
+     <form id="progressForm">
+      <div class="grid-form">
+       <div><label>الطالب</label><select id="progressStudent" required></select></div>
+       <div><label>التاريخ</label><input id="progressDate" type="date" required></div>
+       <div><label>الحفظ الجديد</label><input id="newMemorization" placeholder="مثال: سورة البقرة صفحة 5"></div>
+       <div><label>المراجعة</label><input id="revision" placeholder="مثال: من صفحة 1 إلى 4"></div>
+       <div><label>التقييم</label>
+        <select id="evaluation">
+         <option value="">دون تقييم</option>
+         <option value="excellent">ممتاز</option>
+         <option value="very_good">جيد جداً</option>
+         <option value="good">جيد</option>
+         <option value="needs_followup">يحتاج إلى متابعة</option>
+        </select>
+       </div>
+      </div>
+      <label>ملاحظات المعلم</label><textarea id="progressNotes"></textarea>
+      <button>حفظ الإنجاز</button>
+     </form>
+    </div>
+    <div class="panel"><h3>سجل الإنجاز الأخير</h3><div class="table-wrap" id="progressTable"></div></div>
+   </section>
+
+   <section id="page-reports" class="page hidden">
+    <h2 class="page-title">التقارير والإحصائيات</h2>
+    <div class="panel no-print">
+     <h3>تقرير شهري</h3>
+     <div class="grid-form">
+      <div><label>الطالب</label><select id="reportStudent"><option value="">جميع الطلاب</option></select></div>
+      <div><label>الحلقة</label><select id="reportCircle"><option value="">جميع الحلقات</option></select></div>
+      <div><label>الشهر</label><input id="reportMonth" type="month"></div>
+     </div>
+     <div class="actions">
+      <button onclick="generateReport()">عرض التقرير</button>
+      <button class="secondary" onclick="window.print()">طباعة التقرير</button>
+     </div>
+    </div>
+    <div id="reportResult" class="panel">
+     <p class="empty">اختر الشهر ثم اضغط عرض التقرير.</p>
+    </div>
+   </section>
 
   </main>
+ </div>
+ <footer>مقرأة الدُّرَّة المُضيّة © 2026 — نسأل الله القبول والإخلاص</footer>
+</section>
 
-  <script>
-    const SUPABASE_URL =
-      'https://qvsawsinqbekcukwzhgl.supabase.co';
+<script>
+const SUPABASE_URL='https://qvsawsinqbekcukwzhgl.supabase.co';
+const SUPABASE_KEY='sb_publishable_P15eWbVDdbp2kudVPeqQEg_8b4JORhq';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-    const SUPABASE_KEY =
-      'sb_publishable_P15eWbVDdbp2kudVPeqQEg_8b4JORhq';
+let currentUser=null, profile=null;
+let circles=[],teachers=[],students=[],attendance=[],progress=[];
+const $=id=>document.getElementById(id);
+const today=new Date().toLocaleDateString('en-CA');
 
-    let db = null;
+$('attendanceDate').value=today;
+$('progressDate').value=today;
+$('reportMonth').value=today.slice(0,7);
 
-    const loginSection =
-      document.getElementById('loginSection');
-
-    const dashboard =
-      document.getElementById('dashboard');
-
-    const message =
-      document.getElementById('message');
-
-    const loginButton =
-      document.getElementById('loginButton');
-
-    function showMessage(text, success = false) {
-      message.textContent = text;
-      message.classList.toggle('success', success);
-    }
-
-    function loadLibrary(url) {
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = url;
-        script.onload = () => resolve();
-        script.onerror = () => reject(
-          new Error('تعذر تحميل المكتبة من: ' + url)
-        );
-        document.head.appendChild(script);
-      });
-    }
-
-    async function initialize() {
-      const sources = [
-        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-        'https://unpkg.com/@supabase/supabase-js@2'
-      ];
-
-      let loaded = false;
-
-      for (const source of sources) {
-        try {
-          await loadLibrary(source);
-
-          if (
-            window.supabase &&
-            typeof window.supabase.createClient === 'function'
-          ) {
-            loaded = true;
-            break;
-          }
-        } catch (error) {
-          console.warn(error);
-        }
-      }
-
-      if (!loaded) {
-        throw new Error(
-          'لم نتمكن من تحميل مكتبة الاتصال. تحقق من الإنترنت.'
-        );
-      }
-
-      db = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
-
-      loginButton.disabled = false;
-      loginButton.textContent = 'تسجيل الدخول';
-      showMessage('النظام جاهز لتسجيل الدخول.', true);
-
-      await checkSession();
-    }
-
-    function showLogin(text = '') {
-      loginSection.classList.remove('hidden');
-      dashboard.classList.add('hidden');
-      showMessage(text);
-    }
-
-    async function showDashboard(user) {
-      const { data: profile, error } = await db
-        .from('profiles')
-        .select('full_name, role')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (error) {
-        showLogin(
-          'تعذر قراءة ملف المستخدم: ' + error.message
-        );
-        return;
-      }
-
-      if (!profile) {
-        showLogin(
-          'الحساب موجود، لكن لم نعثر على ملفه في profiles.'
-        );
-        return;
-      }
-
-      loginSection.classList.add('hidden');
-      dashboard.classList.remove('hidden');
-
-      document.getElementById('userName').textContent =
-        profile.full_name || 'مستخدم المقرأة';
-
-      document.getElementById('userRole').textContent =
-        profile.role === 'admin'
-          ? 'مدير المقرأة'
-          : profile.role === 'teacher'
-          ? 'معلم'
-          : 'دور غير معروف';
-
-      document.getElementById('dashboardMessage').textContent =
-        'تم تسجيل الدخول بنجاح.';
-    }
-
-    document.getElementById('loginForm')
-      .addEventListener('submit', async (event) => {
-
-        event.preventDefault();
-
-        if (!db) {
-          showMessage('النظام لم يكتمل تجهيزه بعد.');
-          return;
-        }
-
-        loginButton.disabled = true;
-        loginButton.textContent = 'جارٍ التحقق...';
-        showMessage('');
-
-        const email =
-          document.getElementById('email').value.trim();
-
-        const password =
-          document.getElementById('password').value;
-
-        try {
-          const { data, error } = await db.auth
-            .signInWithPassword({ email, password });
-
-          if (error) {
-            showMessage(
-              'تعذر تسجيل الدخول: ' + error.message
-            );
-            return;
-          }
-
-          await showDashboard(data.user);
-
-        } catch (error) {
-          showMessage(
-            'حدث خطأ غير متوقع: ' + error.message
-          );
-        } finally {
-          loginButton.disabled = false;
-          loginButton.textContent = 'تسجيل الدخول';
-        }
-      });
-
-    document.getElementById('logoutButton')
-      .addEventListener('click', async () => {
-        try {
-          await db.auth.signOut();
-          showLogin('تم تسجيل الخروج.');
-        } catch (error) {
-          document.getElementById('dashboardMessage')
-            .textContent = error.message;
-        }
-      });
-
-    async function checkSession() {
-      const { data, error } = await db.auth.getSession();
-
-      if (error) {
-        showLogin('خطأ في الجلسة: ' + error.message);
-        return;
-      }
-
-      if (data.session) {
-        await showDashboard(data.session.user);
-      }
-    }
-
-    initialize().catch(error => {
-      loginButton.disabled = true;
-      loginButton.textContent = 'النظام غير جاهز';
-      showMessage(error.message);
-    });
-  </script>
-</body>
-</html>
+function notify(msg,ok=true){
+ const box=$('appMessage');
+ box.textContent=msg;
+ box.className=ok?'ok':'err';
+ box.style.display='block';
+ window.scrollTo({top:0,behavior:'smooth'});
+ setTimeout(()=>box.style.display='none',5000);
+}
+function esc(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function dateText(v){return v?new Date(v+'T00:00:00').toLocaleDateString('ar'):''}
+function evaluationText(v){
+ return ({excellent:'ممتاز',very_good:'جيد جداً',good:'جيد',needs_followup:'يحتاج إلى متابعة'})[v]||'—';
+}
+function statusText(v){
+ return ({present:'حضور',absent:'غياب',excused:'إذن'})[v]||v||'—';
+}
+function table(headers,rows){
+ if(!rows.length)return '<div class="empty">لا توجد بيانات حتى الآن.</div>';
+ return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+}
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ $('page-'+name).classList.remove('hidden');
+ document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+}
+$('menu').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-page]');
+ if(b)showPage(b.dataset.page);
+});
+async function loadProfile(user){
+ const {data,error}=await db.from('profiles').select('id,full_name,role').eq('id',user.id).maybeSingle();
+ if(error)throw error;
+ if(!data)throw new Error('لا يوجد ملف لهذا الحساب في profiles.');
+ profile=data;currentUser=user;
+ $('welcomeName').textContent=(profile.full_name||'مستخدم')+' — '+(profile.role==='admin'?'مدير المقرأة':'معلم');
+ $('loginPage').classList.add('hidden');$('app').classList.remove('hidden');
+ await loadAll();
+}
+async function loadAll(){
+ try{
+  const results=await Promise.all([
+   db.from('circles').select('*').order('created_at',{ascending:false}),
+   db.from('profiles').select('id,full_name,role').order('full_name'),
+   db.from('students').select('*').order('full_name'),
+   db.from('attendance').select('*').order('attendance_date',{ascending:false}).limit(100),
+   db.from('daily_progress').select('*').order('progress_date',{ascending:false}).limit(100)
+  ]);
+  const names=['الحلقات','المعلمين','الطلاب','الدوام','الإنجاز'];
+  for(let i=0;i<results.length;i++)if(results[i].error)throw new Error('تعذر تحميل '+names[i]+': '+results[i].error.message);
+  [circles,teachers,students,attendance,progress]=results.map(r=>r.data||[]);
+  renderAll();
+ }catch(e){notify(e.message,false)}
+}
+function renderAll(){
+ $('statStudents').textContent=students.filter(s=>s.is_active).length;
+ $('statCircles').textContent=circles.filter(c=>c.is_active).length;
+ $('statTeachers').textContent=teachers.filter(t=>t.role==='teacher').length;
+ $('statAttendance').textContent=attendance.filter(a=>a.attendance_date===today).length;
+ fillSelects();renderCircles();renderTeachers();renderStudents();renderAttendance();renderProgress();
+}
+function fillSelects(){
+ const teacherOptions=teachers.filter(t=>t.role==='teacher').map(t=>`<option value="${t.id}">${esc(t.full_name)}</option>`).join('');
+ $('circleTeacher').innerHTML='<option value="">دون تعيين</option>'+teacherOptions;
+ const circleOptions=circles.filter(c=>c.is_active).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ $('studentCircle').innerHTML='<option value="">دون حلقة</option>'+circleOptions;
+ const studentOptions=students.filter(s=>s.is_active).map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join('');
+ ['attendanceStudent','progressStudent'].forEach(id=>$ (id).innerHTML='<option value="">اختر الطالب</option>'+studentOptions);
+ $('reportStudent').innerHTML='<option value="">جميع الطلاب</option>'+studentOptions;
+ $('reportCircle').innerHTML='<option value="">جميع الحلقات</option>'+circleOptions;
+}
+function renderCircles(){
+ $('circlesTable').innerHTML=table(['اسم الحلقة','المعلم','الوصف','الحالة'],circles.map(c=>{
+  const t=teachers.find(x=>x.id===c.teacher_id);
+  return `<tr><td>${esc(c.name)}</td><td>${esc(t?.full_name||'غير معين')}</td><td>${esc(c.description||'—')}</td><td><span class="badge">${c.is_active?'نشطة':'متوقفة'}</span></td></tr>`;
+ }));
+}
+function renderTeachers(){
+ $('teachersTable').innerHTML=table(['اسم المعلم','الدور','الحلقات المسندة'],teachers.filter(t=>t.role==='teacher').map(t=>{
+  const assigned=circles.filter(c=>c.teacher_id===t.id).map(c=>c.name).join('، ')||'لا توجد حلقات';
+  return `<tr><td>${esc(t.full_name)}</td><td>معلم</td><td>${esc(assigned)}</td></tr>`;
+ }));
+}
+function renderStudents(){
+ const q=($('studentSearch').value||'').trim().toLowerCase();
+ const filtered=students.filter(s=>s.full_name.toLowerCase().includes(q));
+ $('studentsTable').innerHTML=table(['اسم الطالب','الحلقة','الهاتف','ولي الأمر','الحالة','إجراء'],filtered.map(s=>{
+  const c=circles.find(x=>x.id===s.circle_id);
+  return `<tr><td>${esc(s.full_name)}</td><td>${esc(c?.name||'دون حلقة')}</td><td>${esc(s.phone||'—')}</td><td>${esc(s.guardian_name||'—')}</td><td>${s.is_active?'نشط':'متوقف'}</td><td><button class="secondary" onclick="studentDetails('${s.id}')">الملف</button></td></tr>`;
+ }));
+}
+function studentDetails(id){
+ const s=students.find(x=>x.id===id);if(!s)return;
+ const c=circles.find(x=>x.id===s.circle_id);
+ const a=attendance.filter(x=>x.student_id===id);
+ const p=progress.filter(x=>x.student_id===id);
+ alert('ملف الطالب: '+s.full_name+'\nالحلقة: '+(c?.name||'دون حلقة')+'\nالهاتف: '+(s.phone||'—')+'\nولي الأمر: '+(s.guardian_name||'—')+'\nهاتف ولي الأمر: '+(s.guardian_phone||'—')+'\nعدد سجلات الدوام المحملة: '+a.length+'\nعدد سجلات الإنجاز المحملة: '+p.length+'\nالملاحظات: '+(s.notes||'—'));
+}
+function renderAttendance(){
+ $('attendanceTable').innerHTML=table(['التاريخ','الطالب','الحالة','ملاحظات'],attendance.map(a=>{
+  const s=students.find(x=>x.id===a.student_id);
+  return `<tr><td>${dateText(a.attendance_date)}</td><td>${esc(s?.full_name||'طالب')}</td><td>${statusText(a.status)}</td><td>${esc(a.notes||'—')}</td></tr>`;
+ }));
+}
+function renderProgress(){
+ $('progressTable').innerHTML=table(['التاريخ','الطالب','الحفظ الجديد','المراجعة','التقييم'],progress.slice(0,50).map(p=>{
+  const s=students.find(x=>x.id===p.student_id);
+  return `<tr><td>${dateText(p.progress_date)}</td><td>${esc(s?.full_name||'طالب')}</td><td>${esc(p.new_memorization||'—')}</td><td>${esc(p.revision||'—')}</td><td>${evaluationText(p.evaluation)}</td></tr>`;
+ }));
+}
+$('circleForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  const {error}=await db.from('circles').insert({
+   name:$('circleName').value.trim(),
+   teacher_id:$('circleTeacher').value||null,
+   description:$('circleDescription').value.trim()||null
+  });
+  if(error)throw error;
+  e.target.reset();await loadAll();notify('تمت إضافة الحلقة بنجاح.');
+ }catch(err){notify('تعذر إضافة الحلقة: '+err.message,false)}
+});
+$('studentForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  const circleId=$('studentCircle').value||null;
+  const {data,error}=await db.from('students').insert({
+   full_name:$('studentName').value.trim(),
+   birth_date:$('birthDate').value||null,
+   phone:$('studentPhone').value.trim()||null,
+   guardian_name:$('guardianName').value.trim()||null,
+   guardian_phone:$('guardianPhone').value.trim()||null,
+   circle_id:circleId,
+   notes:$('studentNotes').value.trim()||null
+  }).select().single();
+  if(error)throw error;
+  if(circleId){
+   const h=await db.from('enrollment_history').insert({student_id:data.id,circle_id:circleId});
+   if(h.error)notify('أُضيف الطالب، لكن تعذر حفظ سجل الحلقة: '+h.error.message,false);
+  }
+  e.target.reset();await loadAll();notify('تم حفظ الطالب.');
+ }catch(err){notify('تعذر حفظ الطالب: '+err.message,false)}
+});
+$('attendanceForm').a
