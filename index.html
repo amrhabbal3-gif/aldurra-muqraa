@@ -1,12 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>مقرأة الدُّرَّة المُضيّة</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap');
@@ -16,7 +13,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 22px;
+      padding: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -28,7 +25,7 @@
     .card {
       width: 100%;
       max-width: 440px;
-      padding: 36px 26px;
+      padding: 32px 25px;
       background: white;
       border: 1px solid #e8eee7;
       border-radius: 24px;
@@ -100,9 +97,7 @@
       outline: none;
     }
 
-    input:focus {
-      border-color: #63866d;
-    }
+    input:focus { border-color: #63866d; }
 
     button {
       width: 100%;
@@ -122,15 +117,17 @@
     }
 
     #message {
-      min-height: 22px;
+      min-height: 24px;
       margin-top: 15px;
       color: #a34a3d;
       font-size: 13px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
     }
 
-    .hidden {
-      display: none;
-    }
+    .success { color: #24734b !important; }
+
+    .hidden { display: none; }
 
     footer {
       margin-top: 22px;
@@ -162,36 +159,29 @@
 
         <div class="field">
           <label for="email">البريد الإلكتروني</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="أدخل بريدك الإلكتروني"
-            required
-          >
+          <input id="email" type="email"
+            placeholder="أدخل بريدك الإلكتروني" required>
         </div>
 
         <div class="field">
           <label for="password">كلمة المرور</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="أدخل كلمة المرور"
-            required
-          >
+          <input id="password" type="password"
+            placeholder="أدخل كلمة المرور" required>
         </div>
 
-        <button id="loginButton" type="submit">
-          تسجيل الدخول
+        <button id="loginButton" type="submit" disabled>
+          جارٍ تجهيز النظام...
         </button>
 
       </form>
 
-      <div id="message" role="status"></div>
+      <div id="message" role="status">
+        جارٍ الاتصال بخدمات المقرأة...
+      </div>
     </section>
 
     <section id="dashboard" class="hidden">
       <div class="welcome">أهلاً بك في المقرأة</div>
-
       <p id="userName"></p>
       <p id="userRole"></p>
 
@@ -219,10 +209,7 @@
     const SUPABASE_KEY =
       'sb_publishable_P15eWbVDdbp2kudVPeqQEg_8b4JORhq';
 
-    const supabase = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    let db = null;
 
     const loginSection =
       document.getElementById('loginSection');
@@ -236,16 +223,73 @@
     const loginButton =
       document.getElementById('loginButton');
 
+    function showMessage(text, success = false) {
+      message.textContent = text;
+      message.classList.toggle('success', success);
+    }
+
+    function loadLibrary(url) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.onload = () => resolve();
+        script.onerror = () => reject(
+          new Error('تعذر تحميل المكتبة من: ' + url)
+        );
+        document.head.appendChild(script);
+      });
+    }
+
+    async function initialize() {
+      const sources = [
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+        'https://unpkg.com/@supabase/supabase-js@2'
+      ];
+
+      let loaded = false;
+
+      for (const source of sources) {
+        try {
+          await loadLibrary(source);
+
+          if (
+            window.supabase &&
+            typeof window.supabase.createClient === 'function'
+          ) {
+            loaded = true;
+            break;
+          }
+        } catch (error) {
+          console.warn(error);
+        }
+      }
+
+      if (!loaded) {
+        throw new Error(
+          'لم نتمكن من تحميل مكتبة الاتصال. تحقق من الإنترنت.'
+        );
+      }
+
+      db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+
+      loginButton.disabled = false;
+      loginButton.textContent = 'تسجيل الدخول';
+      showMessage('النظام جاهز لتسجيل الدخول.', true);
+
+      await checkSession();
+    }
+
     function showLogin(text = '') {
       loginSection.classList.remove('hidden');
       dashboard.classList.add('hidden');
-      message.textContent = text;
+      showMessage(text);
     }
 
-    // تعديل مهم: إظهار الخطأ الحقيقي بدلاً من تسجيل الخروج تلقائياً
     async function showDashboard(user) {
-
-      const { data: profile, error } = await supabase
+      const { data: profile, error } = await db
         .from('profiles')
         .select('full_name, role')
         .eq('id', user.id)
@@ -253,14 +297,14 @@
 
       if (error) {
         showLogin(
-          'خطأ قراءة بيانات المدير: ' + error.message
+          'تعذر قراءة ملف المستخدم: ' + error.message
         );
         return;
       }
 
       if (!profile) {
         showLogin(
-          'لم يتم العثور على ملف المدير في profiles.'
+          'الحساب موجود، لكن لم نعثر على ملفه في profiles.'
         );
         return;
       }
@@ -269,12 +313,14 @@
       dashboard.classList.remove('hidden');
 
       document.getElementById('userName').textContent =
-        profile.full_name;
+        profile.full_name || 'مستخدم المقرأة';
 
       document.getElementById('userRole').textContent =
         profile.role === 'admin'
           ? 'مدير المقرأة'
-          : 'معلم';
+          : profile.role === 'teacher'
+          ? 'معلم'
+          : 'دور غير معروف';
 
       document.getElementById('dashboardMessage').textContent =
         'تم تسجيل الدخول بنجاح.';
@@ -285,9 +331,14 @@
 
         event.preventDefault();
 
-        message.textContent = '';
+        if (!db) {
+          showMessage('النظام لم يكتمل تجهيزه بعد.');
+          return;
+        }
+
         loginButton.disabled = true;
         loginButton.textContent = 'جارٍ التحقق...';
+        showMessage('');
 
         const email =
           document.getElementById('email').value.trim();
@@ -296,23 +347,22 @@
           document.getElementById('password').value;
 
         try {
-          const { data, error } =
-            await supabase.auth.signInWithPassword({
-              email,
-              password
-            });
+          const { data, error } = await db.auth
+            .signInWithPassword({ email, password });
 
           if (error) {
-            message.textContent =
-              'خطأ تسجيل الدخول: ' + error.message;
-          } else {
-            await showDashboard(data.user);
+            showMessage(
+              'تعذر تسجيل الدخول: ' + error.message
+            );
+            return;
           }
 
-        } catch (error) {
-          message.textContent =
-            'حدث خطأ في الاتصال: ' + error.message;
+          await showDashboard(data.user);
 
+        } catch (error) {
+          showMessage(
+            'حدث خطأ غير متوقع: ' + error.message
+          );
         } finally {
           loginButton.disabled = false;
           loginButton.textContent = 'تسجيل الدخول';
@@ -321,14 +371,17 @@
 
     document.getElementById('logoutButton')
       .addEventListener('click', async () => {
-
-        await supabase.auth.signOut();
-        showLogin('تم تسجيل الخروج.');
+        try {
+          await db.auth.signOut();
+          showLogin('تم تسجيل الخروج.');
+        } catch (error) {
+          document.getElementById('dashboardMessage')
+            .textContent = error.message;
+        }
       });
 
     async function checkSession() {
-      const { data, error } =
-        await supabase.auth.getSession();
+      const { data, error } = await db.auth.getSession();
 
       if (error) {
         showLogin('خطأ في الجلسة: ' + error.message);
@@ -340,7 +393,11 @@
       }
     }
 
-    checkSession();
+    initialize().catch(error => {
+      loginButton.disabled = true;
+      loginButton.textContent = 'النظام غير جاهز';
+      showMessage(error.message);
+    });
   </script>
 </body>
 </html>
