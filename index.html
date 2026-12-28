@@ -418,4 +418,169 @@ $('studentForm').addEventListener('submit',async e=>{
   e.target.reset();await loadAll();notify('تم حفظ الطالب.');
  }catch(err){notify('تعذر حفظ الطالب: '+err.message,false)}
 });
-$('attendanceForm').a
+$('attendanceForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  const {error}=await db.from('attendance').insert({
+   student_id:$('attendanceStudent').value,
+   attendance_date:$('attendanceDate').value,
+   status:$('attendanceStatus').value,
+   notes:$('attendanceNotes').value.trim()||null
+  });
+  if(error)throw error;
+  e.target.reset();
+  $('attendanceDate').value=today;
+  await loadAll();
+  notify('تم حفظ الدوام بنجاح.');
+ }catch(err){
+  notify('تعذر حفظ الدوام: '+err.message,false);
+ }
+});
+
+$('progressForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  const {error}=await db.from('daily_progress').insert({
+   student_id:$('progressStudent').value,
+   progress_date:$('progressDate').value,
+   new_memorization:$('newMemorization').value.trim()||null,
+   revision:$('revision').value.trim()||null,
+   evaluation:$('evaluation').value||null,
+   notes:$('progressNotes').value.trim()||null
+  });
+  if(error)throw error;
+  e.target.reset();
+  $('progressDate').value=today;
+  await loadAll();
+  notify('تم حفظ إنجاز الطالب.');
+ }catch(err){
+  notify('تعذر حفظ الإنجاز: '+err.message,false);
+ }
+});
+
+function generateReport(){
+ const month=$('reportMonth').value;
+ const studentId=$('reportStudent').value;
+ const circleId=$('reportCircle').value;
+
+ if(!month){
+  notify('اختر الشهر أولاً.',false);
+  return;
+ }
+
+ let selectedStudents=students.filter(s=>!studentId||s.id===studentId);
+ if(circleId){
+  selectedStudents=selectedStudents.filter(s=>s.circle_id===circleId);
+ }
+
+ const ids=selectedStudents.map(s=>s.id);
+ const monthlyAttendance=attendance.filter(a=>
+  a.attendance_date?.startsWith(month)&&ids.includes(a.student_id)
+ );
+ const monthlyProgress=progress.filter(p=>
+  p.progress_date?.startsWith(month)&&ids.includes(p.student_id)
+ );
+
+ let rows=selectedStudents.map(s=>{
+  const a=monthlyAttendance.filter(x=>x.student_id===s.id);
+  const p=monthlyProgress.filter(x=>x.student_id===s.id);
+  const present=a.filter(x=>x.status==='present').length;
+  const absent=a.filter(x=>x.status==='absent').length;
+  const excused=a.filter(x=>x.status==='excused').length;
+
+  return `<tr>
+   <td>${esc(s.full_name)}</td>
+   <td>${present}</td>
+   <td>${absent}</td>
+   <td>${excused}</td>
+   <td>${p.length}</td>
+  </tr>`;
+ });
+
+ $('reportResult').innerHTML=`
+  <h3>التقرير الشهري — ${esc(month)}</h3>
+  <p>عدد الطلاب: ${selectedStudents.length}</p>
+  <p>إجمالي سجلات الحضور: ${monthlyAttendance.length}</p>
+  <p>إجمالي سجلات الإنجاز: ${monthlyProgress.length}</p>
+  ${table(['اسم الطالب','حضور','غياب','إذن','إنجازات'],rows)}
+  <h3>تفاصيل الإنجاز</h3>
+  ${table(
+   ['التاريخ','الطالب','الحفظ الجديد','المراجعة','التقييم','الملاحظات'],
+   monthlyProgress.map(p=>{
+    const s=students.find(x=>x.id===p.student_id);
+    return `<tr>
+     <td>${dateText(p.progress_date)}</td>
+     <td>${esc(s?.full_name||'—')}</td>
+     <td>${esc(p.new_memorization||'—')}</td>
+     <td>${esc(p.revision||'—')}</td>
+     <td>${evaluationText(p.evaluation)}</td>
+     <td>${esc(p.notes||'—')}</td>
+    </tr>`;
+   })
+  )}
+ `;
+}
+
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ const btn=$('loginButton');
+ const msg=$('loginMessage');
+
+ btn.disabled=true;
+ btn.textContent='جارٍ الدخول...';
+ msg.textContent='';
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$('email').value.trim(),
+   password:$('password').value
+  });
+
+  if(error)throw error;
+
+  await loadProfile(data.user);
+
+ }catch(err){
+  msg.textContent='تعذر تسجيل الدخول: '+err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent='تسجيل الدخول';
+ }
+});
+
+async function logout(){
+ try{
+  const {error}=await db.auth.signOut();
+  if(error)throw error;
+
+  currentUser=null;
+  profile=null;
+
+  $('app').classList.add('hidden');
+  $('loginPage').classList.remove('hidden');
+  $('loginForm').reset();
+
+  showPage('home');
+ }catch(err){
+  notify('تعذر تسجيل الخروج: '+err.message,false);
+ }
+}
+
+async function checkSession(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+
+  if(data.session){
+   await loadProfile(data.session.user);
+  }
+ }catch(err){
+  $('loginMessage').textContent='حدث خطأ: '+err.message;
+ }
+}
+
+checkSession();
+</script>
+</body>
+</html>
