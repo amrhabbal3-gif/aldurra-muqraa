@@ -579,7 +579,176 @@ async function checkSession(){
   $('loginMessage').textContent='حدث خطأ: '+err.message;
  }
 }
+// ===== دوام الحلقات =====
 
+const sessionNav=document.createElement('button');
+sessionNav.dataset.page='sessions';
+sessionNav.textContent='⏱ دوام الحلقات';
+$('menu').appendChild(sessionNav);
+
+const sessionPage=document.createElement('section');
+sessionPage.id='page-sessions';
+sessionPage.className='page hidden';
+sessionPage.innerHTML=`
+ <h2 class="page-title">دوام الحلقات</h2>
+
+ <div class="panel">
+  <h3>بدء جلسة جديدة</h3>
+  <label>اختر الحلقة</label>
+  <select id="sessionCircle">
+   <option value="">اختر الحلقة</option>
+  </select>
+  <button id="startSession">▶ بدء الحلقة</button>
+  <p id="sessionStatus"></p>
+ </div>
+
+ <div class="panel">
+  <h3>الجلسة الحالية</h3>
+  <div id="activeSession">لا توجد جلسة نشطة.</div>
+  <button id="endSession" class="danger hidden">إنهاء الحلقة</button>
+ </div>
+
+ <div class="panel">
+  <h3>سجل دوام الحلقات</h3>
+  <div class="table-wrap" id="sessionsTable"></div>
+ </div>
+`;
+document.querySelector('main').appendChild(sessionPage);
+
+let activeSession=null;
+
+sessionNav.addEventListener('click',()=>{
+ showPage('sessions');
+ loadSessions();
+});
+
+async function loadSessions(){
+ try{
+  const {data,error}=await db
+   .from('circle_sessions')
+   .select('*')
+   .order('started_at',{ascending:false})
+   .limit(100);
+
+  if(error)throw error;
+
+  const records=data||[];
+  activeSession=records.find(x=>!x.ended_at)||null;
+
+  $('sessionCircle').innerHTML=
+   '<option value="">اختر الحلقة</option>'+
+   circles.filter(c=>c.is_active).map(c=>
+    `<option value="${c.id}">${esc(c.name)}</option>`
+   ).join('');
+
+  if(activeSession){
+   const c=circles.find(x=>x.id===activeSession.circle_id);
+   $('activeSession').innerHTML=`
+    **الحلقة:** ${esc(c?.name||'غير معروفة')}
+    <br>بدأت الساعة: ${new Date(activeSession.started_at).toLocaleTimeString('ar')}
+    <br>التاريخ: ${dateText(activeSession.session_date)}
+   `;
+   $('endSession').classList.remove('hidden');
+   $('startSession').disabled=true;
+  }else{
+   $('activeSession').textContent='لا توجد جلسة نشطة حالياً.';
+   $('endSession').classList.add('hidden');
+   $('startSession').disabled=false;
+  }
+
+  $('sessionsTable').innerHTML=table(
+   ['الحلقة','المعلم','التاريخ','البداية','النهاية','المدة'],
+   records.map(r=>{
+    const c=circles.find(x=>x.id===r.circle_id);
+    const t=teachers.find(x=>x.id===r.teacher_id);
+    const start=new Date(r.started_at);
+    const end=r.ended_at?new Date(r.ended_at):null;
+    const duration=end
+     ? Math.round((end-start)/60000)+' دقيقة'
+     : 'جارية';
+
+    return `<tr>
+     <td>${esc(c?.name||'—')}</td>
+     <td>${esc(t?.full_name||'—')}</td>
+     <td>${dateText(r.session_date)}</td>
+     <td>${start.toLocaleTimeString('ar')}</td>
+     <td>${end?end.toLocaleTimeString('ar'):'—'}</td>
+     <td>${duration}</td>
+    </tr>`;
+   })
+  );
+
+ }catch(err){
+  notify('تعذر تحميل دوام الحلقات: '+err.message,false);
+ }
+}
+
+$('startSession').addEventListener('click',async()=>{
+ const circleId=$('sessionCircle').value;
+
+ if(!circleId){
+  notify('اختر الحلقة أولاً.',false);
+  return;
+ }
+
+ const circle=circles.find(c=>c.id===circleId);
+ if(!circle)return;
+
+ const teacherId=profile.role==='admin'
+  ? circle.teacher_id
+  : profile.id;
+
+ if(!teacherId){
+  notify('عيّن معلماً لهذه الحلقة أولاً.',false);
+  return;
+ }
+
+ try{
+  const {data:existing,error:checkError}=await db
+   .from('circle_sessions')
+   .select('id')
+   .is('ended_at',null)
+   .limit(1);
+
+  if(checkError)throw checkError;
+  if(existing?.length){
+   notify('توجد جلسة نشطة حالياً. أنهها أولاً.',false);
+   return;
+  }
+
+  const {error}=await db.from('circle_sessions').insert({
+   circle_id:circleId,
+   teacher_id:teacherId
+  });
+
+  if(error)throw error;
+
+  notify('تم بدء الحلقة وتسجيل وقت البداية.');
+  await loadSessions();
+
+ }catch(err){
+  notify('تعذر بدء الحلقة: '+err.message,false);
+ }
+});
+
+$('endSession').addEventListener('click',async()=>{
+ if(!activeSession)return;
+
+ try{
+  const {error}=await db
+   .from('circle_sessions')
+   .update({ended_at:new Date().toISOString()})
+   .eq('id',activeSession.id);
+
+  if(error)throw error;
+
+  notify('تم إنهاء الحلقة وحفظ مدة الجلسة.');
+  await loadSessions();
+
+ }catch(err){
+  notify('تعذر إنهاء الحلقة: '+err.message,false);
+ }
+});
 checkSession();
 </script>
 </body>
